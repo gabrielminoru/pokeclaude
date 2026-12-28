@@ -945,6 +945,20 @@ test('with auto store off, a Lv. 100 Pokémon stays in the party', async ($, on)
   expect((db.get('party') as Party).members.map(m => m.id)).toEqual(['a', 'b'])
 })
 
+test('skip caught lines: a fully caught line never comes back', async ($, on) => {
+  const starter = mon('s1', 2, 'charmander')
+  const caught = Array.from({ length: 156 }, (_, i) => i + 494).filter(id => id !== 600)
+  const { clock, db } = world(on, {
+    meta: meta({ generation: 5 }), party: partyOf([starter]), progress: progressOf([starter]), dex: { seen: caught, caught, shinies: [] },
+  })
+  await start($, clock)
+  expect(await pokemon($, 'skip-caught-lines')).toContain('Skip caught lines on')
+  await clock.advance(HOUR)
+  for (let i = 0; i < 20 && !((db.get('pending') ?? []) as Choice[]).length; i++) await clock.advance(1)
+  const pending = (db.get('pending') ?? []) as Choice[]
+  expect(pending.map(c => (c.kind === 'encounter' ? c.speciesId : 0))).toEqual([600])
+})
+
 test('a party member that reaches Lv. 100 through EXP Share is stored too', async ($, on) => {
   const a = mon('a', 67, 'eevee')
   const b = mon('b', 67, 'eevee')

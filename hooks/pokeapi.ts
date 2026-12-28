@@ -81,6 +81,8 @@ export const buildForm = (node: RawNode, reach: number): ChainForm => ({
   }),
 })
 
+export const lineIds = (node: RawNode): number[] => [idFromUrl(node.species.url), ...node.evolves_to.flatMap(lineIds)]
+
 export const findForm = (form: ChainForm, name: string): ChainForm | null => {
   if (form.name === name) return form
   for (const edge of form.edges) {

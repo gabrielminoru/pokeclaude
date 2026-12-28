@@ -68,6 +68,7 @@ To try it once without touching settings, run `claude --plugin-dir ~/pokeclaude`
 | `/pokemon gen <1–9\|all>` / `region <name>` | Which generation the wild encounters come from |
 | `/pokemon stage <base\|all>` | Which stage of the evolution chain the wild encounters come from |
 | `/pokemon levelcap <party\|off\|n>` | How strong a wild encounter may be |
+| `/pokemon skip-caught-lines` | Stop or resume wild Pokémon from fully caught evolution lines (off by default) |
 | `/pokemon auto-store` | Turn automatic storing of Lv. 100 Pokémon off or on (on by default) |
 | `/pokemon hide` / `show` | Hide or show the display above the prompt |
 | `/party` | Open the party pane with all six sprites; type it again (or press Close) to close it |
@@ -104,6 +105,8 @@ The Pokédex counts against the generation in play, so it can actually be finish
 Wild encounters come from **base forms** by default: a Charmander, never a Charizard. `/pokemon stage` shows the one in play, and `/pokemon stage all` brings every stage of the chain back.
 
 Your own Pokémon still evolves the usual way, so the forms you reach fill the Pokédex like any other species.
+
+`/pokemon skip-caught-lines` favors new species: once every form of an evolution line is caught, from the first form through all branches, none of them appears in the wild again. When nothing is left in the generation, no wild Pokémon comes.
 
 ## Level caps
 

@@ -64,6 +64,7 @@ generation?: Generation
   levelCap?: LevelCap
   expShare?: boolean
   expShareUnlocked?: boolean
+  skipCaughtLines?: boolean
   autoStore?: boolean
 }
 
