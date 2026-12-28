@@ -119,7 +119,7 @@ Cada configuração é salva por máquina. Digite `gen`, `stage` ou `levelcap` s
 | `/pokemon gen <1–9\|all>` ou `region <nome>` | `1` (Kanto) | De qual geração vêm os selvagens |
 | `/pokemon stage <base\|all>` | `base` | Só formas iniciais (incluindo espécies de forma única) ou qualquer estágio |
 | `/pokemon levelcap <party\|off\|número>` | `party` | Nível máximo de um selvagem (`party`: o do seu melhor Pokémon) |
-| `/pokemon auto-store` | ligado | Pokémon que chega ao Lv. 100 vai para a Box |
+| `/pokemon auto-store` | desligado | Pokémon que chega ao Lv. 100 vai para a Box |
 | `/pokemon skip-caught-lines` | desligado | Não aparecem selvagens de linhas evolutivas já completas |
 
 Regiões: `kanto`, `johto`, `hoenn`, `sinnoh`, `unova`, `kalos`, `alola`, `galar`, `paldea`.
@@ -136,7 +136,7 @@ O progresso é salvo por máquina.
 
 ## Box
 
-Um Pokémon que chega ao **Lv. 100** vai sozinho para a Box, seja ele o ativo ou um que subiu de nível no time. Uma evolução por nível em andamento termina antes. `/pokemon auto-store` desliga esse comportamento.
+Um Pokémon que chega ao **Lv. 100** pode ser guardado na Box. Com `/pokemon auto-store` ligado (vem desligado), ele vai sozinho, seja o ativo ou um que subiu de nível no time, depois que a evolução por nível em andamento terminar.
 
 Só conta o momento de chegar ao Lv. 100: um Pokémon que você tira da Box fica no time, e um que já era Lv. 100 é guardado com `/pokemon store`. Para usar uma pedra em um Pokémon guardado, tire-o da Box antes.
 

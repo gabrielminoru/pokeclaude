@@ -929,8 +929,8 @@ const reachLevel100 = async ($: Dollar, on: On, overrides: Partial<Meta> = {}) =
   return env
 }
 
-test('a Pokémon that reaches Lv. 100 is stored by default, and can be taken back', async ($, on) => {
-  const { clock, db } = await reachLevel100($, on)
+test('a Pokémon that reaches Lv. 100 is stored with auto store on, and can be taken back', async ($, on) => {
+  const { clock, db } = await reachLevel100($, on, { autoStore: true })
   await clock.advance(HOUR / 2)
   expect((db.get('boxes') as Member[]).map(m => m.id)).toEqual(['a'])
   expect((db.get('party') as Party).activeId).toBe('b')
@@ -939,8 +939,8 @@ test('a Pokémon that reaches Lv. 100 is stored by default, and can be taken bac
   expect((db.get('party') as Party).members.map(m => m.id)).toEqual(['b', 'a'])
 })
 
-test('with auto store off, a Lv. 100 Pokémon stays in the party', async ($, on) => {
-  const { db } = await reachLevel100($, on, { autoStore: false })
+test('by default, a Lv. 100 Pokémon stays in the party', async ($, on) => {
+  const { db } = await reachLevel100($, on)
   expect((db.get('progress') as Record<string, Progress>).a?.level).toBe(100)
   expect((db.get('party') as Party).members.map(m => m.id)).toEqual(['a', 'b'])
 })
@@ -963,7 +963,7 @@ test('a party member that reaches Lv. 100 through EXP Share is stored too', asyn
   const a = mon('a', 67, 'eevee')
   const b = mon('b', 67, 'eevee')
   const { clock, db } = world(on, {
-    meta: meta({ expShare: true, expShareUnlocked: true }), party: partyOf([a, b]),
+    meta: meta({ expShare: true, expShareUnlocked: true, autoStore: true }), party: partyOf([a, b]),
     progress: { ...progressOf([a]), b: { ...newProgress(99, 70, T0), xp: 102, xpFrac: 0.5 } },
   })
   await start($, clock)

@@ -161,7 +161,7 @@ export const isLineCaught = (line: number[], caught: number[]) => line.every(id 
 
 export const skipCaughtLinesOf = (meta: Meta | null): boolean => meta?.skipCaughtLines ?? false
 
-export const autoStoreOf = (meta: Meta | null): boolean => meta?.autoStore ?? true
+export const autoStoreOf = (meta: Meta | null): boolean => meta?.autoStore ?? false
 
 export const generationName = (generation: Generation): string => {
   if (generation === 'all') return 'every generation'

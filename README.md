@@ -119,7 +119,7 @@ Each setting is saved per machine. Type `gen`, `stage` or `levelcap` without a v
 | `/pokemon gen <1–9\|all>` or `region <name>` | `1` (Kanto) | Which generation wild Pokémon come from |
 | `/pokemon stage <base\|all>` | `base` | Only first forms (single-form species included), or any stage |
 | `/pokemon levelcap <party\|off\|number>` | `party` | The highest level a wild Pokémon may have |
-| `/pokemon auto-store` | on | A Pokémon that reaches Lv. 100 goes to the Boxes |
+| `/pokemon auto-store` | off | A Pokémon that reaches Lv. 100 goes to the Boxes |
 | `/pokemon skip-caught-lines` | off | No wild Pokémon from evolution lines you fully caught |
 
 ## How it plays
@@ -134,7 +134,7 @@ Your party is saved per machine.
 
 ## Boxes
 
-A Pokémon that reaches **Lv. 100** goes to the Boxes on its own, whether it is the active one or leveled up in the party. A level-up evolution in progress settles first. `/pokemon auto-store` turns this off.
+A Pokémon that reaches **Lv. 100** can retire to the Boxes. With `/pokemon auto-store` on (it is off by default), it goes there on its own, whether it is the active one or leveled up in the party, after any level-up evolution in progress settles.
 
 Only the moment of reaching Lv. 100 counts: a Pokémon you take back stays in the party, and one that was already at Lv. 100 is stored with `/pokemon store`. To use a stone on a boxed Pokémon, take it back first.
 

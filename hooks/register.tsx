@@ -793,7 +793,7 @@ const HELP = [
   '/pokemon stage <base|all>         wild encounters come from one stage of the chain',
   '/pokemon levelcap <party|off|n>   wild encounters never go past a level',
   '/pokemon skip-caught-lines       no wild Pokémon from lines you fully caught (off by default)',
-  '/pokemon auto-store               toggle storing Pokémon that reach Lv. 100 (on by default)',
+  '/pokemon auto-store               toggle storing Pokémon that reach Lv. 100 (off by default)',
   '/pokemon hide|show · /party · /boxes · /pokedex · /bag [use <stone> <slot|name>]',
 ].join('\n')
 
