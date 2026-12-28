@@ -64,6 +64,7 @@ generation?: Generation
   levelCap?: LevelCap
   expShare?: boolean
   expShareUnlocked?: boolean
+  autoStore?: boolean
 }
 
 export type Dex = { seen: number[]; caught: number[]; shinies: number[] }

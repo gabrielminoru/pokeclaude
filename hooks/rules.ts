@@ -155,6 +155,8 @@ export const speciesIdFor = (rng: Rng, generation: Generation): number => {
   return lo + Math.floor(rng() * (hi - lo + 1))
 }
 
+export const autoStoreOf = (meta: Meta | null): boolean => meta?.autoStore ?? true
+
 export const generationName = (generation: Generation): string => {
   if (generation === 'all') return 'every generation'
   const entry = entryOf(generation) ?? entryOf(DEFAULT_GENERATION)!

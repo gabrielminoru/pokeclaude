@@ -14,7 +14,7 @@ import {
   generationCount, generationName, generationOf, generationRange, hourOf, isShiny, levelCapName, levelCapOf,
   levelCapValue, levelUpPaths, localHour, moodOf, newProgress, nextEvolutionText, pageCount, parseGeneration,
   parseLevelCap, parseStage, pixelDetailOf, pixelRowsOf, rngFor, sortChoices, speciesIdFor, speciesPage, spriteModeOf,
-  stageName, stageOf, stoneFor, stonePaths, stoneTarget, title, typeFactor, upsertChoice, xpToNext,
+  autoStoreOf, stageName, stageOf, stoneFor, stonePaths, stoneTarget, title, typeFactor, upsertChoice, xpToNext,
 } from './rules'
 import { STAT_ROWS, emptyProfile, statBar, statLine, typeColor } from './cards'
 
@@ -312,6 +312,15 @@ const swapMembers = async ($: EngineInterface, fromParty: Member, fromBox: Membe
   return `${taken} ${stored}`
 }
 
+const autoStore = async ($: EngineInterface, memberId: string) => {
+  if (!autoStoreOf(await load($, 'meta'))) return
+  if ((await load($, 'pending')).some(c => c.kind === 'evolution' && c.memberId === memberId)) return
+  const member = (await load($, 'party')).members.find(m => m.id === memberId)
+  if (!member || !canStore((await load($, 'progress'))[memberId]?.level ?? 0)) return
+  const text = await storeMember($, member)
+  if (text.includes('was stored')) $.ui.toast(text)
+}
+
 // --- Starter ---
 
 const ensureStarterChoice = async ($: EngineInterface, now: number) => {
@@ -503,6 +512,7 @@ const finishEvolution = async ($: EngineInterface, choiceId: string, path: Path)
   if (meta) await maybeUnlockExpShare($, dex, meta, hourOf(await $.clock.now()), false)
   const text = `✨ Congratulations! Your ${before} evolved into ${title(path.name).toUpperCase()}!`
   $.ui.toast(text)
+  if (!choice.stone) await autoStore($, member.id)
   return text
 }
 
@@ -513,6 +523,7 @@ const stopEvolution = async ($: EngineInterface, choiceId: string): Promise<stri
   const member = (await load($, 'party')).members.find(m => m.id === choice.memberId)
   const text = `Huh? ${member ? displayName(member) : 'It'} stopped evolving!`
   $.ui.toast(text)
+  if (member && !choice.stone) await autoStore($, member.id)
   return text
 }
 
@@ -540,6 +551,7 @@ const grewTo = async (
   const meta = await load($, 'meta')
   const paths = levelUpPaths(member.chain, progress.level, progress.friendship, localHour(now, meta?.utcOffsetMinutes ?? 0))
   if (paths.length > 0) await startEvolution($, member, paths, null, now, countdown)
+  await autoStore($, member.id)
 }
 
 /** Fills in a member's missing profile, for a Pokémon caught before the plugin knew about them. */
@@ -761,6 +773,7 @@ const HELP = [
 '/pokemon gen|region <1-9|all>     wild encounters come from one generation',
   '/pokemon stage <base|all>         wild encounters come from one stage of the chain',
   '/pokemon levelcap <party|off|n>   wild encounters never go past a level',
+  '/pokemon auto-store               toggle storing Pokémon that reach Lv. 100 (on by default)',
   '/pokemon hide|show · /party · /boxes · /pokedex · /bag [use <stone> <slot|name>]',
 ].join('\n')
 
@@ -786,7 +799,7 @@ generation: DEFAULT_GENERATION,
     await ensureStarterChoice($, now)
 
     for (const [name, description, argumentHint] of [
-      ['pokemon', 'Your active Pokémon, and the choices: keep, letgo, stop, evolve, nick, switch, release, store, take, swap, gen, stage, levelcap', '[keep|letgo|stop|evolve|nick|switch|release|store|take|swap|starter|gen|region|stage|levelcap|hide|show] …'],
+      ['pokemon', 'Your active Pokémon, and the choices: keep, letgo, stop, evolve, nick, switch, release, store, take, swap, gen, stage, levelcap, auto-store', '[keep|letgo|stop|evolve|nick|switch|release|store|take|swap|starter|gen|region|stage|levelcap|auto-store|hide|show] …'],
       ['party', 'Open or close your Pokémon party', '[open|close]'],
       ['boxes', 'Open or close your Pokémon Boxes', '[open|close]'],
       ['pokedex', 'Browse the Pokédex by generation, or list seen and caught Pokémon', '[open|close|gen <1-9>|seen|caught|<number>]'],
@@ -911,6 +924,13 @@ case 'gen':
         return { text: enabled
           ? 'EXP Share on: every other party member gains a flat 0.5 EXP per successful tool call.'
           : 'EXP Share off.' }
+      }
+      case 'auto-store': {
+        const enabled = !autoStoreOf(await load($, 'meta'))
+        await edit($, 'meta', m => (m ? { ...m, autoStore: enabled } : m))
+        return { text: enabled
+          ? 'Auto store on: a Pokémon that reaches Lv. 100 goes to the Boxes.'
+          : 'Auto store off.' }
       }
       case 'keep': return { text: await keepEncounter($, arg) }
       case 'letgo': return { text: await letGo($) }

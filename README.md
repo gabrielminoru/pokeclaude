@@ -68,6 +68,7 @@ To try it once without touching settings, run `claude --plugin-dir ~/pokeclaude`
 | `/pokemon gen <1–9\|all>` / `region <name>` | Which generation the wild encounters come from |
 | `/pokemon stage <base\|all>` | Which stage of the evolution chain the wild encounters come from |
 | `/pokemon levelcap <party\|off\|n>` | How strong a wild encounter may be |
+| `/pokemon auto-store` | Turn automatic storing of Lv. 100 Pokémon off or on (on by default) |
 | `/pokemon hide` / `show` | Hide or show the display above the prompt |
 | `/party` | Open the party pane with all six sprites; type it again (or press Close) to close it |
 | `/boxes` | Open the Boxes pane; type it again (or press Close) to close it |
@@ -87,6 +88,8 @@ Your party is saved per machine.
 ## Boxes
 
 A Pokémon that reaches **Lv. 100** can retire to the Boxes and come back later. `/pokemon store <slot|name>` deposits it, `/pokemon take <slot|name>` brings it back, and `/boxes` opens the storage pane with 30 per page. `/pokemon swap <party slot> <box slot>` trades a Lv. 100 party member for a boxed one.
+
+A Pokémon that reaches Lv. 100 goes to the Boxes on its own, after any level-up evolution settles; `/pokemon auto-store` turns this off. One you take back stays in the party.
 
 Lower levels are refused, and the last Pokémon in your party can never be stored. With a full party, taking a boxed Pokémon needs a free slot: store a Lv. 100 member or release one first.
 
