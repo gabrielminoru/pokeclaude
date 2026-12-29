@@ -149,11 +149,19 @@ export const speciesPage = (generation: Generation, page: number, size: number):
 export const pageCount = (generation: Generation, size: number): number =>
   Math.max(1, Math.ceil(generationCount(generation) / size))
 
-/** A species id inside the generation, drawn from the RNG. */
-export const speciesIdFor = (rng: Rng, generation: Generation): number => {
+export const speciesPool = (generation: Generation, excluded: ReadonlySet<number> = new Set()): number[] => {
   const [lo, hi] = generationRange(generation)
-  return lo + Math.floor(rng() * (hi - lo + 1))
+  return Array.from({ length: hi - lo + 1 }, (_, index) => lo + index).filter(id => !excluded.has(id))
 }
+
+/** A species id from the pool, drawn from the RNG. */
+export const speciesIdFor = (rng: Rng, pool: number[]): number => pool[Math.floor(rng() * pool.length)]!
+
+export const isLineCaught = (line: number[], caught: number[]) => line.every(id => caught.includes(id))
+
+export const skipCaughtLinesOf = (meta: Meta | null): boolean => meta?.skipCaughtLines ?? false
+
+export const autoStoreOf = (meta: Meta | null): boolean => meta?.autoStore ?? false
 
 export const generationName = (generation: Generation): string => {
   if (generation === 'all') return 'every generation'

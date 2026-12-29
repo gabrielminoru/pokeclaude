@@ -6,7 +6,7 @@ import {
   BOX_PAGE_SIZE, DEX_PAGE_SIZE, HOUR, SHARE_FACTOR, canStore, caughtInGeneration, encounterLevel,
   expShareGeneration, expShareRoll, findTarget, friendshipStep, gainCall, gainExp, generationCount, generationName,
   generationOf, generationRange, isShiny, levelCapOf, levelCapValue, levelUpPaths, moodOf, newProgress, pageCount,
-  parseGeneration, parseLevelCap, parseStage, pixelDetailOf, pixelRowsOf, rngFor, sortChoices, speciesIdFor,
+  parseGeneration, parseLevelCap, parseStage, pixelDetailOf, pixelRowsOf, rngFor, sortChoices, speciesIdFor, speciesPool, isLineCaught,
   speciesPage, spriteModeOf, stageOf, stoneFor, stonePaths, stoneTarget, timeMatches,
 } from '../hooks/rules'
 import { CHAINS } from './fixtures'
@@ -206,12 +206,12 @@ test('a generation is named by number or by region, and unknown names are refuse
 test('the encounters a generation draws always belong to it', async () => {
   const rng = rngFor('salt', 7, 'species')
   for (let draw = 0; draw < 500; draw++) {
-    const id = speciesIdFor(rng, 3)
+    const id = speciesIdFor(rng, speciesPool(3))
     expect(id >= 252 && id <= 386).toBe(true)
   }
   const every = rngFor('salt', 7, 'species')
-  expect(speciesIdFor(every, 'all')).toBeGreaterThanOrEqual(1)
-  expect(speciesIdFor(every, 'all')).toBeLessThanOrEqual(1025)
+  expect(speciesIdFor(every, speciesPool('all'))).toBeGreaterThanOrEqual(1)
+  expect(speciesIdFor(every, speciesPool('all'))).toBeLessThanOrEqual(1025)
 })
 
 test('without a generation in the meta, the encounters come from Kanto', async () => {
@@ -327,4 +327,11 @@ test('the pixel detail is fine unless the half one is asked for', async () => {
   expect(pixelDetailOf(undefined)).toBe('fine')
   expect(pixelDetailOf('half')).toBe('half')
   expect(pixelDetailOf('anything')).toBe('fine')
+})
+
+test('the pool leaves out excluded species, and a line counts only when whole', () => {
+  expect(speciesPool(1, new Set([1, 2]))[0]).toBe(3)
+  expect(speciesPool(1).length).toBe(151)
+  expect(isLineCaught([4, 5, 6], [4, 5])).toBe(false)
+  expect(isLineCaught([4, 5, 6], [6, 5, 4, 1])).toBe(true)
 })

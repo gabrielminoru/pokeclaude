@@ -1,5 +1,7 @@
 # Pokémon mod for Claude Code
 
+**English** · [Português](README.pt-BR.md)
+
 A Pokémon party above your Claude Code prompt. Pick a starter, meet a wild Pokémon every hour, and level up your active Pokémon with Claude's tool calls. Pokémon evolve by level, stone or friendship.
 
 ![Your active Pokémon above the prompt](screenshots/band.png)
@@ -55,40 +57,88 @@ To try it once without touching settings, run `claude --plugin-dir ~/pokeclaude`
 - **Sprites** show as images in **Ghostty** or **kitty**. Every other terminal, tmux included, draws them as pixel art; the desktop app shows a `[Charmander]` text badge instead. See [Sprites](#sprites).
 - **`curl`**, plus network access to `pokeapi.co` and `raw.githubusercontent.com`. Sprites and data download on first use and are cached in `~/.claude/plugins/data/pokemon/`.
 
+## Quick start
+
+1. Choose your starter above the prompt, or type `/pokemon starter charmander`.
+2. Work as usual: every successful tool call gives your active Pokémon EXP.
+3. When a wild Pokémon appears, answer `/pokemon keep` or `/pokemon letgo`.
+4. Type `/pokemon` to see your Pokémon and the list of commands.
+
 ## Commands
+
+`<slot|name>` is a party slot (1–6), a nickname or a species name. `take` accepts a box slot or a name. When two Pokémon share a name, use the slot.
+
+### Your Pokémon
 
 | Command | What it does |
 |---|---|
-| `/pokemon` | Active Pokémon's stats, your party, and all subcommands |
-| `/pokemon keep [nickname]` / `letgo` | Answer a wild encounter |
-| `/pokemon stop` / `evolve <species>` | Stop an evolution, or pick a branch |
-| `/pokemon switch \| release \| nick <slot\|name>` | Manage your party (slots 1–6) |
-| `/pokemon store \| take <slot\|name>` | Put a Lv. 100 Pokémon into the Boxes, or take one back |
+| `/pokemon` | Active Pokémon's stats, your party and the command list |
+| `/pokemon starter <bulbasaur\|charmander\|squirtle>` | Choose your first Pokémon |
+| `/pokemon switch <slot\|name>` | Make another party member the active one |
+| `/pokemon nick <slot\|name> <nickname>` | Nickname up to 12 characters; leave it empty to clear |
+| `/pokemon release <slot\|name>` | Release a Pokémon for good (never your last one) |
+| `/pokemon hide` / `show` | Hide or show the display above the prompt; EXP keeps counting |
+| `/party` | Open or close the party pane |
+
+### Wild encounters, evolution and stones
+
+| Command | What it does |
+|---|---|
+| `/pokemon keep [nickname]` | Catch the waiting wild Pokémon |
+| `/pokemon letgo` | Let it go |
+| `/pokemon evolve <species>` | Evolve now, choosing the branch when there is more than one |
+| `/pokemon stop` | Stop the evolution in progress |
+| `/bag` | List your evolution stones |
+| `/bag use <stone> <slot\|name>` | Use a stone; `fire` and `fire-stone` both work |
+
+### Boxes
+
+| Command | What it does |
+|---|---|
+| `/pokemon store <slot\|name>` | Put a Lv. 100 Pokémon into the Boxes |
+| `/pokemon take <slot\|name>` | Bring a boxed Pokémon back |
 | `/pokemon swap <party slot> <box slot>` | Trade a Lv. 100 party member for a boxed one |
-| `/pokemon gen <1–9\|all>` / `region <name>` | Which generation the wild encounters come from |
-| `/pokemon stage <base\|all>` | Which stage of the evolution chain the wild encounters come from |
-| `/pokemon levelcap <party\|off\|n>` | How strong a wild encounter may be |
-| `/pokemon hide` / `show` | Hide or show the display above the prompt |
-| `/party` | Open the party pane with all six sprites; type it again (or press Close) to close it |
-| `/boxes` | Open the Boxes pane; type it again (or press Close) to close it |
-| `/pokedex` | Open the generation Pokédex; `gen <1–9>` picks a generation |
-| `/pokedex seen` / `caught` / `<number>` | The species you have seen or caught, and one of them by number |
-| `/bag` / `/bag use <stone> <slot\|name>` | Evolution stones |
+| `/boxes` | Open or close the Boxes pane |
+
+### Pokédex
+
+| Command | What it does |
+|---|---|
+| `/pokedex` | Open the Pokédex pane and show your totals |
+| `/pokedex gen <1–9>` | Browse a generation without changing the wild encounters |
+| `/pokedex seen` / `caught` | List up to 20 species of the generation in play |
+| `/pokedex <number>` | Say whether a species was seen or caught |
+| `/pokedex close` | Close the pane |
+
+## Settings
+
+Each setting is saved per machine. Type `gen`, `stage` or `levelcap` without a value to see the current one. `auto-store` and `skip-caught-lines` flip on and off each time you type them, and answer with the new state.
+
+| Command | Default | What it changes |
+|---|---|---|
+| `/pokemon gen <1–9\|all>` or `region <name>` | `1` (Kanto) | Which generation wild Pokémon come from |
+| `/pokemon stage <base\|all>` | `base` | Only first forms (single-form species included), or any stage |
+| `/pokemon levelcap <party\|off\|number>` | `party` | The highest level a wild Pokémon may have |
+| `/pokemon auto-store` | off | A Pokémon that reaches Lv. 100 goes to the Boxes |
+| `/pokemon skip-caught-lines` | off | No wild Pokémon from evolution lines you fully caught |
 
 ## How it plays
 
-- **EXP:** every successful tool call Claude makes gives EXP to your active Pokémon. It gets excited (×1.5 EXP) with lots of activity and bored (×0.75) after 3 idle hours.
+- **EXP:** every successful tool call Claude makes gives EXP to your active Pokémon. It gets excited (×1.5 EXP) after 20 calls in 30 minutes and bored (×0.75) after 3 idle hours. Going from level `n` to the next takes `4 + n` EXP.
+- **Evolution:** an evolution starts on its own and finishes after 15 seconds unless you stop it. With more than one branch, choose one with `/pokemon evolve`, or it counts as stopped.
 - **Wild encounters:** one per hour while you have a free slot (party max 6). Shinies are 1 in 256.
-- **Stones:** an evolution stone can turn up every few hours.
+- **Stones:** an evolution stone can turn up once 4 hours have passed since the last one.
 - **No harm:** nothing can make your Pokémon faint.
 
 Your party is saved per machine.
 
 ## Boxes
 
-A Pokémon that reaches **Lv. 100** can retire to the Boxes and come back later. `/pokemon store <slot|name>` deposits it, `/pokemon take <slot|name>` brings it back, and `/boxes` opens the storage pane with 30 per page. `/pokemon swap <party slot> <box slot>` trades a Lv. 100 party member for a boxed one.
+A Pokémon that reaches **Lv. 100** can retire to the Boxes. With `/pokemon auto-store` on (it is off by default), it goes there on its own, whether it is the active one or leveled up in the party, after any level-up evolution in progress settles.
 
-Lower levels are refused, and the last Pokémon in your party can never be stored. With a full party, taking a boxed Pokémon needs a free slot: store a Lv. 100 member or release one first.
+Only the moment of reaching Lv. 100 counts: a Pokémon you take back stays in the party, and one that was already at Lv. 100 is stored with `/pokemon store`. To use a stone on a boxed Pokémon, take it back first.
+
+Lower levels are refused, and the last Pokémon in your party is never stored. With a full party, taking a boxed Pokémon needs a free slot: store a Lv. 100 member or release one first. `/boxes` shows 30 per page.
 
 ## Generations
 
@@ -100,7 +150,11 @@ The Pokédex counts against the generation in play, so it can actually be finish
 
 Wild encounters come from **base forms** by default: a Charmander, never a Charizard. `/pokemon stage` shows the one in play, and `/pokemon stage all` brings every stage of the chain back.
 
+A first form can belong to a later generation: in Kanto, Pikachu does not appear in the wild because it evolves from Pichu (Generation II). Use `/pokemon gen all` or `/pokemon stage all` to meet it.
+
 Your own Pokémon still evolves the usual way, so the forms you reach fill the Pokédex like any other species.
+
+`/pokemon skip-caught-lines` favors new species: once every form of an evolution line is caught, from the first form through all branches, none of them appears in the wild again. A line with a form from a generation you are not playing may stay incomplete. When nothing is left in the generation, no wild Pokémon comes.
 
 ## Level caps
 
