@@ -71,7 +71,14 @@ const ensureSprite = async ($: EngineInterface, id: number, shiny: boolean): Pro
 }
 
 const spriteMode = async ($: EngineInterface) =>
-  spriteModeOf(await $.env.get('POKEMON_SPRITE'), { program: await $.env.get('TERM_PROGRAM'), term: await $.env.get('TERM') })
+  spriteModeOf(await $.env.get('POKEMON_SPRITE'), { program: await $.env.get('TERM_PROGRAM'), term: await $.env.get('TERM'), herdrId: await $.env.get('HC_TERMINAL_ID'), forcedImages: await $.env.get('CLAUDE_CODE_FORCE_TERMINAL_IMAGES') })
+
+const spriteSource = async ($: EngineInterface, path: string) => {
+  const file = { file: path, format: 'png' as const }
+  if (!(await $.env.get('HC_TERMINAL_ID'))) return file
+  const ran = await $.process.run(['base64', '-i', path], { timeoutMs: 5_000 })
+  return ran.exitCode === 0 && !ran.isStdoutTruncated ? { png: ran.stdout.replace(/\s/g, '') } : file
+}
 
 const pixelRows = async ($: EngineInterface, fallback: number) => pixelRowsOf(await $.env.get('POKEMON_PIXEL_ROWS'), fallback)
 
@@ -1102,7 +1109,7 @@ case 'gen':
         {Image && hasSprite ? (
           <Image
             key={`sprite-${active.speciesId}-${active.shiny ? 's' : 'n'}`}
-            source={{ file: spritePath(dir, active.speciesId, active.shiny), format: 'png' }}
+            source={await spriteSource($, spritePath(dir, active.speciesId, active.shiny))}
             columns={10}
             rows={5}
             alt={`[${title(active.name)}]`}
@@ -1177,7 +1184,7 @@ case 'gen':
             {Image && hasSprite ? (
               <Image
                 key={`pane-sprite-${member.id}-${member.speciesId}`}
-                source={{ file: spritePath(dir, member.speciesId, member.shiny), format: 'png' }}
+                source={await spriteSource($, spritePath(dir, member.speciesId, member.shiny))}
                 columns={8}
                 rows={4}
                 alt={`[${title(member.name)}]`}
@@ -1273,7 +1280,7 @@ case 'gen':
             {Image && hasSprite ? (
               <Image
                 key={`box-sprite-${member.id}-${member.speciesId}`}
-                source={{ file: spritePath(dir, member.speciesId, member.shiny), format: 'png' }}
+                source={await spriteSource($, spritePath(dir, member.speciesId, member.shiny))}
                 columns={8}
                 rows={4}
                 alt={`[${title(member.name)}]`}
@@ -1382,7 +1389,7 @@ case 'gen':
           ) : Image && hasSprite ? (
             <Image
               key={`dex-sprite-${id}-${shiny ? 's' : 'n'}`}
-              source={{ file: spritePath(dir, id, shiny), format: 'png' }}
+              source={await spriteSource($, spritePath(dir, id, shiny))}
               columns={6}
               rows={3}
               alt={`[${title(name)}]`}
