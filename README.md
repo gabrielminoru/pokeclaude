@@ -52,7 +52,7 @@ To try it once without touching settings, run `claude --plugin-dir ~/pokeclaude`
 
 ## Requirements
 
-- **Sprites** show as images in **Ghostty** or **kitty**. Every other terminal, tmux and Herdr included, draws them as pixel art; the desktop app shows a `[Charmander]` text badge instead. See [Sprites](#sprites).
+- **Sprites** show as images in **Ghostty** or **kitty**. Every other terminal, tmux and Herdr included, draws them as pixel art (Herdr shows images when `CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1` is set); the desktop app shows a `[Charmander]` text badge instead. See [Sprites](#sprites).
 - **`curl`**, plus network access to `pokeapi.co` and `raw.githubusercontent.com`. Sprites and data download on first use and are cached in `~/.claude/plugins/data/pokemon/`.
 
 ## Commands

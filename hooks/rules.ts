@@ -362,9 +362,9 @@ export type SpriteMode = 'image' | 'pixel' | 'text'
 const IMAGE_PROGRAMS = ['ghostty']
 
 /** shortcut: a fixed list of the terminals that read a sprite file (Ghostty, kitty), the host's own answer when a hook can read it. */
-export const spriteModeOf = (choice: string | undefined, terminal: { program?: string; term?: string; herdrId?: string }): SpriteMode => {
+export const spriteModeOf = (choice: string | undefined, terminal: { program?: string; term?: string; herdrId?: string; forcedImages?: string }): SpriteMode => {
   if (choice === 'image' || choice === 'pixel' || choice === 'text') return choice
-  if (terminal.herdrId) return 'pixel'
+  if (terminal.herdrId) return terminal.forcedImages === '1' ? 'image' : 'pixel'
   if (terminal.term === 'xterm-kitty' || IMAGE_PROGRAMS.includes(terminal.program ?? '')) return 'image'
   return 'pixel'
 }

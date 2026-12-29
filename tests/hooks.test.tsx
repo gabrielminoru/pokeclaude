@@ -903,6 +903,11 @@ for (const [choice, terminal] of [['image', 'JetBrains-JediTerm'], ['pixel', 'gh
   })
 }
 
+test('inside Herdr with images forced, the sprite travels as PNG bytes', async ($, on) => {
+  const ui = await spriteBand($, on, { TERM_PROGRAM: 'ghostty', HC_TERMINAL_ID: '1', CLAUDE_CODE_FORCE_TERMINAL_IMAGES: '1' })
+  expect((await ui.find({ type: 'Image' }))?.props.source).toEqual({ png: dynamicPng.png.replace(/\s/g, '') })
+})
+
 test('the desktop app keeps the text badge: it has no terminal cells to draw', async ($, on) => {
   const ui = await spriteBand($, on, { TERM_PROGRAM: 'JetBrains-JediTerm' }, 'desktop')
   expect(await ui.find({ type: 'Text', text: '[Charmander]' })).toBeDefined()

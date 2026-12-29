@@ -304,6 +304,7 @@ test('the sprite mode: images where the terminal reads a sprite file, pixel art 
   expect(spriteModeOf(undefined, { program: 'ghostty' })).toBe('image')
   expect(spriteModeOf(undefined, { program: 'ghostty', herdrId: '1' })).toBe('pixel')
   expect(spriteModeOf('image', { herdrId: '1' })).toBe('image')
+  expect(spriteModeOf(undefined, { herdrId: '1', forcedImages: '1' })).toBe('image')
   expect(spriteModeOf(undefined, { program: 'iTerm.app' })).toBe('pixel')
   expect(spriteModeOf(undefined, { program: 'WezTerm' })).toBe('pixel')
   expect(spriteModeOf(undefined, { term: 'xterm-kitty' })).toBe('image')
