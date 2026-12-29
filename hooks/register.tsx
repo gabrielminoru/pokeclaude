@@ -71,7 +71,7 @@ const ensureSprite = async ($: EngineInterface, id: number, shiny: boolean): Pro
 }
 
 const spriteMode = async ($: EngineInterface) =>
-  spriteModeOf(await $.env.get('POKEMON_SPRITE'), { program: await $.env.get('TERM_PROGRAM'), term: await $.env.get('TERM') })
+  spriteModeOf(await $.env.get('POKEMON_SPRITE'), { program: await $.env.get('TERM_PROGRAM'), term: await $.env.get('TERM'), herdrId: await $.env.get('HC_TERMINAL_ID') })
 
 const pixelRows = async ($: EngineInterface, fallback: number) => pixelRowsOf(await $.env.get('POKEMON_PIXEL_ROWS'), fallback)
 

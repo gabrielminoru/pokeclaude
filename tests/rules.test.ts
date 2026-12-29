@@ -302,6 +302,8 @@ test('a box target is named as a box, not a party member', async () => {
 
 test('the sprite mode: images where the terminal reads a sprite file, pixel art elsewhere, and a choice beats both', async () => {
   expect(spriteModeOf(undefined, { program: 'ghostty' })).toBe('image')
+  expect(spriteModeOf(undefined, { program: 'ghostty', herdrId: '1' })).toBe('pixel')
+  expect(spriteModeOf('image', { herdrId: '1' })).toBe('image')
   expect(spriteModeOf(undefined, { program: 'iTerm.app' })).toBe('pixel')
   expect(spriteModeOf(undefined, { program: 'WezTerm' })).toBe('pixel')
   expect(spriteModeOf(undefined, { term: 'xterm-kitty' })).toBe('image')
